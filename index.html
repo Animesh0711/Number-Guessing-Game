@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Explainer: Guess the Number</title>
+    <style>
+        /* === BASE & ANIMATED BACKGROUND === */
+        :root {
+            --bg-color-1: #ff9a9e;
+            --bg-color-2: #fecfef;
+            --bg-color-3: #a1c4fd;
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --code-bg: #1e1e1e;
+        }
+
+        body {
+            margin: 0;
+            padding: 3rem 2rem;
+            font-family: var(--font-main);
+            min-height: 100vh;
+            background: linear-gradient(45deg, var(--bg-color-1), var(--bg-color-2), var(--bg-color-3));
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #000;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* === TYPOGRAPHY === */
+        h1 {
+            font-weight: 900;
+            font-size: 3.5rem;
+            letter-spacing: -2px;
+            margin: 0 0 2rem 0;
+            text-align: center;
+            text-shadow: 4px 4px 0px rgba(255,255,255,0.5);
+            animation: slideUpFade 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        h2 {
+            font-weight: 900;
+            letter-spacing: -1px;
+            margin-top: 0;
+            font-size: 2rem;
+            border-bottom: 4px solid #000;
+            padding-bottom: 0.5rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #cdff6c;
+            border: 3px solid #000;
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 4px 4px 0px #000;
+            animation: slideUpFade 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* === LAYOUT === */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        /* === THE HYBRID AESTHETIC CARDS === */
+        .card {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 4px solid #000;
+            box-shadow: 12px 12px 0px #000; 
+            border-radius: 32px;
+            padding: 3rem;
+            opacity: 0;
+            transform: translateY(40px);
+            animation: slideUpFade 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.3s; background: rgba(255, 255, 255, 0.5); }
+        .card:nth-child(3) { animation-delay: 0.5s; background: rgba(255, 255, 255, 0.65); }
+
+        @keyframes slideUpFade {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === MODERN CODE BLOCK === */
+        .code-container {
+            background: var(--code-bg);
+            border-radius: 24px;
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0px #000;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .code-header {
+            background: #2d2d2d;
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #000;
+        }
+
+        .mac-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .mac-controls span {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid #000;
+        }
+
+        .mac-controls span:nth-child(1) { background: #ff5f56; } /* Red */
+        .mac-controls span:nth-child(2) { background: #ffbd2e; } /* Yellow */
+        .mac-controls span:nth-child(3) { background: #27c93f; } /* Green */
+
+        .copy-btn {
+            background: #cdff6c;
+            color: #000;
+            border: 2px solid #000;
+            border-radius: 12px;
+            padding: 0.4rem 1rem;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px #000;
+            transition: all 0.1s ease;
+            font-family: var(--font-main);
+        }
+
+        .copy-btn:active {
+            transform: translate(3px, 3px);
+            box-shadow: 0px 0px 0px #000;
+        }
+
+        .copy-btn.copied {
+            background: #06d6a0;
+            color: #000;
+        }
+
+        .code-block {
+            padding: 1.5rem;
+            margin: 0;
+            font-family: 'Consolas', 'Fira Code', 'Courier New', monospace;
+            font-size: 1.05rem;
+            color: #e0e0e0;
+            overflow-x: auto;
+            line-height: 1.5;
+        }
+
+        /* Simulated Syntax Highlighting */
+        .hl-type { color: #569cd6; } /* Blue for types */
+        .hl-func { color: #dcdcaa; } /* Yellow for functions */
+        .hl-num { color: #b5cea8; }  /* Light green for numbers */
+        .hl-str { color: #ce9178; }  /* Orange/Brown for strings */
+        .hl-flow { color: #c586c0; } /* Purple for control flow */
+        .hl-comm { color: #6a9955; font-style: italic; } /* Green for comments */
+
+        /* === EXAMPLE TIMELINE === */
+        .example-step {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 20px;
+            border: 3px solid #000;
+            box-shadow: 5px 5px 0px #000;
+            transition: transform 0.2s ease;
+        }
+
+        .example-step:hover {
+            transform: translateX(10px);
+        }
+
+        .step-number {
+            background: #000;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .highlight-yellow { color: #d97706; }
+        .highlight-blue { color: #0284c7; }
+        .highlight-green { color: #16a34a; }
+
+        @media (max-width: 768px) {
+            .card { padding: 2rem; }
+            h1 { font-size: 2.5rem; }
+            .example-step { flex-direction: column; text-align: center; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="tag">Code Breakdown</div>
+    <h1>Number Guessing Game</h1>
+
+    <div class="container">
+        
+        <div class="card">
+            <h2>1. How the Algorithm Works</h2>
+            <p>This C program creates a classic "Guess the Number" game using a combination of a <strong>Pseudo-Random Number Generator (PRNG)</strong> and a <strong>While Loop</strong>.</p>
+            <ul>
+                <li><strong>Initialization:</strong> It seeds the random generator with the current time to ensure the number is different every time the program runs. It then picks a target integer between 1 and 100.</li>
+                <li><strong>The Loop:</strong> It opens a <code>while</code> loop that continues to execute as long as the user's guess (<code>a</code>) is not equal to the target number (<code>n</code>).</li>
+                <li><strong>Conditional Logic:</strong> Inside the loop, it checks if the guess is too high or too low using <code>if / else if</code> statements, providing hints to the user and incrementing the total number of guesses.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>2. The Source Code</h2>
+            <p>Here is the logic cleanly written out. Notice how the loop traps the user until the exact condition (matching the number) is met.</p>
+            
+            <div class="code-container">
+                <div class="code-header">
+                    <div class="mac-controls">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <button class="copy-btn" id="copyBtn" onclick="copyCode()">Copy</button>
+                </div>
+                <pre class="code-block" id="sourceCode"><code><span class="hl-flow">#include</span> <span class="hl-str">&lt;stdio.h&gt;</span>
+<span class="hl-flow">#include</span> <span class="hl-str">&lt;stdlib.h&gt;</span>
+<span class="hl-flow">#include</span> <span class="hl-str">&lt;time.h&gt;</span>
+
+<span class="hl-type">int</span> <span class="hl-func">main</span>() {
+    <span class="hl-func">srand</span>(<span class="hl-func">time</span>(<span class="hl-num">0</span>));
+    <span class="hl-type">int</span> n = (<span class="hl-func">rand</span>() % <span class="hl-num">100</span>) + <span class="hl-num">1</span>;
+    <span class="hl-type">int</span> a = -<span class="hl-num">1</span>;
+    <span class="hl-type">int</span> guesses = <span class="hl-num">1</span>;
+
+    <span class="hl-flow">while</span> (a != n) {
+        <span class="hl-func">printf</span>(<span class="hl-str">"Guess the number: "</span>);
+        <span class="hl-func">scanf</span>(<span class="hl-str">"%d"</span>, &a);
+
+        <span class="hl-flow">if</span> (a > n) {
+            <span class="hl-func">printf</span>(<span class="hl-str">"Lower number please\n"</span>);
+            guesses++;
+        } <span class="hl-flow">else if</span> (a < n) {
+            <span class="hl-func">printf</span>(<span class="hl-str">"Higher number please\n"</span>);
+            guesses++;
+        }
+    }
+
+    <span class="hl-func">printf</span>(<span class="hl-str">"You have guessed the number %d correctly in %d attempts\n"</span>, n, guesses);
+    <span class="hl-flow">return</span> <span class="hl-num">0</span>;
+}</code></pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. An Example Run-Through</h2>
+            <p>Imagine the computer randomly selects the number <strong>42</strong>. Here is how a user might interact with the algorithm utilizing binary search logic:</p>
+
+            <div class="example-step">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    User inputs: <strong>50</strong><br>
+                    Algorithm output: <span class="highlight-yellow">"Lower number please"</span> <em>(because 50 > 42)</em>
+                </div>
+            </div>
+
+            <div class="example-step">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    User inputs: <strong>25</strong><br>
+                    Algorithm output: <span class="highlight-blue">"Higher number please"</span> <em>(because 25 < 42)</em>
+                </div>
+            </div>
+
+            <div class="example-step">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    User inputs: <strong>37</strong><br>
+                    Algorithm output: <span class="highlight-blue">"Higher number please"</span> <em>(because 37 < 42)</em>
+                </div>
+            </div>
+
+            <div class="example-step">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    User inputs: <strong>42</strong><br>
+                    Algorithm output: <span class="highlight-green">"You have guessed the number 42 correctly in 4 attempts"</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function copyCode() {
+            // Get the plain text from the code block (ignores HTML span tags)
+            const codeText = document.getElementById("sourceCode").innerText;
+            const copyBtn = document.getElementById("copyBtn");
+
+            // Copy to clipboard
+            navigator.clipboard.writeText(codeText).then(() => {
+                // Visual feedback
+                const originalText = copyBtn.innerText;
+                copyBtn.innerText = "Copied!";
+                copyBtn.classList.add("copied");
+
+                // Reset button after 2 seconds
+                setTimeout(() => {
+                    copyBtn.innerText = originalText;
+                    copyBtn.classList.remove("copied");
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+                copyBtn.innerText = "Failed";
+            });
+        }
+    </script>
+</body>
+</html>
